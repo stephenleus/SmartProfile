@@ -1,0 +1,22 @@
+SMART PROFILE – TẠO APK QUA GITHUB ACTIONS
+
+LƯU Ý: Đây là gói mã nguồn có cấu hình build tự động, KHÔNG phải file APK.
+APK chỉ được tạo sau khi GitHub Actions chạy build thành công.
+
+CÁCH LÀM:
+1. Trên GitHub, tạo repository mới tên SmartProfile (để Public hoặc Private).
+2. Giải nén ZIP này và tải toàn bộ nội dung bên trong lên repository.
+   Phải giữ nguyên thư mục .github/workflows/build-apk.yml.
+3. Mở tab Actions của repository.
+4. Chọn workflow "Build Smart Profile APK".
+5. Nhấn Run workflow (hoặc chờ workflow tự chạy sau khi push lên nhánh main).
+6. Chờ job màu xanh thành công.
+7. Trong phần Artifacts của lần chạy, tải "SmartProfile-debug-apk".
+8. Giải nén artifact để lấy app-debug.apk.
+9. Đổi tên thành SmartProfile.apk nếu muốn, rồi kiểm tra cài đặt trên điện thoại trước khi upload Uptodown.
+
+GIỚI HẠN:
+- Đây là debug APK để thử nghiệm, chưa phải bản release ký số dành cho phát hành chính thức.
+- Dự án hiện là starter build. Location geofencing và trigger theo pin chưa được triển khai.
+- Lịch hằng ngày hiện chưa tự lặp hoàn chỉnh.
+- Cần kiểm thử quyền DND và Exact Alarms trên thiết bị thật.
