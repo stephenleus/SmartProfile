@@ -1,4 +1,4 @@
-name: Build Smart Profile APK
+name: Build Smart Profile Release APK
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
       - name: Extract Android project
         run: unzip -o SmartProfile-APK-Build-Package.zip -d extracted
 
-      - name: Configure Java and Kotlin 17
+      - name: Configure Android project
         run: |
           cat > extracted/smartprofile-src/app/build.gradle.kts <<'EOF'
           plugins {
@@ -55,15 +55,42 @@ jobs:
               kotlinOptions {
                   jvmTarget = "17"
               }
+
+              signingConfigs {
+                  create("release") {
+                      storeFile = file(System.getenv("KEYSTORE_FILE"))
+                      storePassword = System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("KEY_ALIAS")
+                      keyPassword = System.getenv("KEY_PASSWORD")
+                  }
+              }
+
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("release")
+                      isMinifyEnabled = false
+                  }
+              }
           }
           EOF
 
-      - name: Build debug APK
-        run: gradle --no-daemon -p extracted/smartprofile-src assembleDebug
+      - name: Decode signing keystore
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/smartprofile-release.jks"
 
-      - name: Upload APK
+      - name: Build signed Release APK
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/smartprofile-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle --no-daemon -p extracted/smartprofile-src assembleRelease
+
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: SmartProfile-debug-apk
-          path: extracted/smartprofile-src/app/build/outputs/apk/debug/app-debug.apk
+          name: SmartProfile-release-apk
+          path: extracted/smartprofile-src/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
